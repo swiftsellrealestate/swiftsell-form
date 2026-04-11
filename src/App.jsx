@@ -4,7 +4,7 @@ import { useState, useRef } from "react";
 // 🔧 CONFIGURATION — PASTE YOUR VALUES HERE
 // ============================================================
 const CONFIG = {
-  GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz7qm7D4c4jAg2WT7D5hWHpRMLGYCJC1KW0FZoai3VDo2Jn88Q-2GCJH5DHyh_gQw0/exec",
+  GOOGLE_SCRIPT_URL: "PASTE_YOUR_APPS_SCRIPT_URL_HERE",
   WHATSAPP_NUMBER: "918668924908", // Your WhatsApp number with country code
   SITE_URL: "https://swiftsellrealestate.com",
 };
@@ -456,8 +456,8 @@ export default function App() {
                   <Field label="City of Residence" required>
                     <TextInput placeholder="e.g. Mumbai, Dubai, Singapore" value={form.city} onChange={v => set("city", v)} />
                   </Field>
-                  <Field label="Instagram or LinkedIn Profile URL" required hint="Mandatory for identity verification. Brokers often skip this field.">
-                    <TextInput placeholder="https://linkedin.com/in/your-profile" value={form.socialProfile} onChange={v => set("socialProfile", v)} />
+                  <Field label="Social Profile URL (Instagram / Facebook / LinkedIn)" required>
+                    <TextInput placeholder="https://instagram.com/yourprofile" value={form.socialProfile} onChange={v => set("socialProfile", v)} />
                   </Field>
                 </>}
 
@@ -499,7 +499,7 @@ export default function App() {
                       ]}
                     />
                   </Field>
-                  <Field label="Budget Range" required hint="Select strictly — no open-ended responses accepted.">
+                  <Field label="Budget Range" required>
                     <RadioGroup
                       value={form.budget}
                       onChange={v => set("budget", v)}
@@ -510,6 +510,9 @@ export default function App() {
                         { value: "5Cr_plus", label: "₹5 Crore+" },
                       ]}
                     />
+                  </Field>
+                  <Field label="Your Exact Budget (in ₹)" hint="e.g. ₹1.5 Crore, ₹75 Lakh">
+                    <TextInput placeholder="e.g. ₹1.5 Crore" value={form.budgetExact || ""} onChange={v => set("budgetExact", v)} />
                   </Field>
                 </>}
 
