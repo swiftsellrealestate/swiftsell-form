@@ -7,19 +7,19 @@ const CONFIG = {
 
 const C = {
   cyan: "#1d9dd8",
-  cyanBright: "#38bdf8",
+  cyanBright: "#0f7ab5",
   orange: "#f36c26",
-  pageBg: "#05111f",
-  cardBg: "#0e2038",
-  cardBorder: "rgba(255,255,255,0.13)",
-  hdrBg: "#122645",
-  hdrBorder: "rgba(255,255,255,0.10)",
-  inputBg: "rgba(255,255,255,0.08)",
-  inputBorder: "rgba(255,255,255,0.15)",
-  textPrimary: "#ffffff",
-  textSecondary: "rgba(255,255,255,0.65)",
-  textMuted: "rgba(255,255,255,0.38)",
-  textHint: "rgba(255,255,255,0.25)",
+  pageBg: "#f5f7fa",
+  cardBg: "#ffffff",
+  cardBorder: "rgba(0,0,0,0.09)",
+  hdrBg: "#f8fafc",
+  hdrBorder: "rgba(0,0,0,0.07)",
+  inputBg: "#f8fafc",
+  inputBorder: "rgba(0,0,0,0.13)",
+  textPrimary: "#111827",
+  textSecondary: "#4b5563",
+  textMuted: "#6b7280",
+  textHint: "#9ca3af",
 };
 
 const BUYER_SECTIONS = [
@@ -62,9 +62,9 @@ function calcScore(form) {
 }
 
 function getTag(score) {
-  if (score >= 60) return { label: "🔥 HOT", color: "#22c55e" };
+  if (score >= 60) return { label: "🔥 HOT", color: "#16a34a" };
   if (score >= 40) return { label: "🌡 WARM", color: C.orange };
-  return { label: "❄️ COLD", color: "#ef4444" };
+  return { label: "❄️ COLD", color: "#dc2626" };
 }
 
 const cardStyle = {
@@ -72,7 +72,7 @@ const cardStyle = {
   background: C.cardBg,
   borderRadius: 20,
   border: `1px solid ${C.cardBorder}`,
-  boxShadow: "0 8px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(29,157,216,0.07)",
+  boxShadow: "0 4px 24px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.05)",
   overflow: "hidden",
 };
 
@@ -84,19 +84,19 @@ const RadioGroup = ({ options, value, onChange }) => (
         <div key={opt.value} onClick={() => onChange(opt.value)} style={{
           display: "flex", alignItems: "center", gap: 14,
           padding: "13px 18px", borderRadius: 10, cursor: "pointer",
-          border: `1.5px solid ${sel ? C.cyan : "rgba(255,255,255,0.13)"}`,
-          background: sel ? "rgba(29,157,216,0.14)" : "rgba(255,255,255,0.04)",
+          border: `1.5px solid ${sel ? C.cyan : "rgba(0,0,0,0.10)"}`,
+          background: sel ? "rgba(29,157,216,0.07)" : "#fafafa",
           transition: "all 0.18s",
         }}>
           <div style={{
             width: 18, height: 18, borderRadius: "50%", flexShrink: 0,
-            border: `2px solid ${sel ? C.cyan : "rgba(255,255,255,0.30)"}`,
+            border: `2px solid ${sel ? C.cyan : "#cbd5e1"}`,
             background: sel ? C.cyan : "transparent",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             {sel && <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#fff" }} />}
           </div>
-          <span style={{ color: sel ? "#fff" : C.textSecondary, fontSize: 14, fontFamily: "'DM Sans', sans-serif" }}>
+          <span style={{ color: sel ? C.textPrimary : C.textSecondary, fontSize: 14, fontFamily: "'DM Sans', sans-serif" }}>
             {opt.label}
           </span>
         </div>
@@ -130,7 +130,7 @@ const TInput = ({ placeholder, value, onChange, type = "text" }) => (
       fontFamily: "'DM Sans', sans-serif",
       outline: "none", boxSizing: "border-box", transition: "border-color 0.2s",
     }}
-    onFocus={(e) => { e.target.style.borderColor = C.cyan; e.target.style.background = "rgba(29,157,216,0.07)"; }}
+    onFocus={(e) => { e.target.style.borderColor = C.cyan; e.target.style.background = "rgba(29,157,216,0.04)"; }}
     onBlur={(e) => { e.target.style.borderColor = C.inputBorder; e.target.style.background = C.inputBg; }}
   />
 );
@@ -141,7 +141,7 @@ const ProgressBar = ({ current, total, accent }) => (
       <span style={{ fontSize: 11, color: C.textMuted, fontFamily: "'DM Sans', sans-serif", letterSpacing: "0.05em" }}>STEP {current} OF {total}</span>
       <span style={{ fontSize: 11, color: accent, fontFamily: "'DM Sans', sans-serif", fontWeight: 700, letterSpacing: "0.05em" }}>{Math.round((current / total) * 100)}% COMPLETE</span>
     </div>
-    <div style={{ height: 3, background: "rgba(255,255,255,0.08)", borderRadius: 3 }}>
+    <div style={{ height: 3, background: "rgba(0,0,0,0.07)", borderRadius: 3 }}>
       <div style={{ height: "100%", borderRadius: 3, background: accent, width: `${(current / total) * 100}%`, transition: "width 0.5s cubic-bezier(0.4,0,0.2,1)" }} />
     </div>
   </div>
@@ -154,11 +154,11 @@ const Pill = ({ children, color, bg }) => (
   </div>
 );
 
-const HDR = { padding: "26px 32px 20px", borderBottom: `1px solid ${C.hdrBorder}`, background: C.hdrBg };
+const HDR = { padding: "26px 32px 20px", borderBottom: `1px solid rgba(0,0,0,0.07)`, background: "#f8fafc" };
 const TITLE = { fontSize: 21, fontWeight: 700, color: C.textPrimary, margin: "0 0 4px", letterSpacing: "-0.02em", fontFamily: "'Cormorant Garamond', serif" };
-const NAV = { display: "flex", gap: 12, padding: "20px 32px 28px", borderTop: `1px solid ${C.hdrBorder}`, background: C.hdrBg };
-const BACK = { flex: 1, padding: "13px", borderRadius: 10, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.13)", color: C.textSecondary, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" };
-const NEXT = (ok, accent) => ({ flex: 2, padding: "13px", borderRadius: 10, background: ok ? accent : "rgba(255,255,255,0.05)", border: "none", color: ok ? "#fff" : "rgba(255,255,255,0.2)", fontSize: 13, fontWeight: 700, cursor: ok ? "pointer" : "not-allowed", transition: "all 0.2s", fontFamily: "'DM Sans', sans-serif", boxShadow: ok ? `0 4px 18px ${accent}55` : "none" });
+const NAV = { display: "flex", gap: 12, padding: "20px 32px 28px", borderTop: `1px solid rgba(0,0,0,0.07)`, background: "#f8fafc" };
+const BACK = { flex: 1, padding: "13px", borderRadius: 10, background: "#f1f5f9", border: "1px solid #e2e8f0", color: C.textSecondary, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" };
+const NEXT = (ok, accent) => ({ flex: 2, padding: "13px", borderRadius: 10, background: ok ? accent : "#e2e8f0", border: "none", color: ok ? "#fff" : "#9ca3af", fontSize: 13, fontWeight: 700, cursor: ok ? "pointer" : "not-allowed", transition: "all 0.2s", fontFamily: "'DM Sans', sans-serif", boxShadow: ok ? `0 4px 14px ${accent}44` : "none" });
 
 function BrokerForm({ onBack }) {
   const [sec, setSec] = useState(1);
@@ -193,7 +193,7 @@ function BrokerForm({ onBack }) {
       {!done && <>
         <div style={HDR}>
           <ProgressBar current={sec} total={3} accent={C.orange} />
-          <Pill color={C.orange} bg="rgba(243,108,38,0.12)">Broker · Section {sec}</Pill>
+          <Pill color={C.orange} bg="rgba(243,108,38,0.08)">Broker · Section {sec}</Pill>
           <h2 style={TITLE}>{s.title}</h2>
           <p style={{ fontSize: 13, color: C.textMuted, margin: 0, fontFamily: "'DM Sans', sans-serif" }}>{s.subtitle}</p>
         </div>
@@ -220,7 +220,7 @@ function BrokerForm({ onBack }) {
             </Field>
           </>}
           {sec === 3 && <>
-            <div style={{ background:"rgba(243,108,38,0.07)", border:"1px solid rgba(243,108,38,0.2)", borderRadius:12, padding:"18px 20px", marginBottom:24 }}>
+            <div style={{ background:"rgba(243,108,38,0.05)", border:"1px solid rgba(243,108,38,0.18)", borderRadius:12, padding:"18px 20px", marginBottom:24 }}>
               <p style={{ fontSize:11, fontWeight:700, color:C.orange, marginBottom:12, fontFamily:"'DM Sans', sans-serif", letterSpacing:"0.08em", textTransform:"uppercase" }}>📜 Broker Declaration</p>
               {["I confirm I am a registered broker representing a verified end-buyer","All information provided is accurate and truthful","I acknowledge that a 2% brokerage fee applies on successful transaction closure","My client is aware of and has authorised this inquiry","Any misrepresentation will result in cancellation of all dealings"].map((c,i)=>(
                 <div key={i} style={{ display:"flex", gap:10, marginBottom:8, alignItems:"flex-start" }}>
@@ -230,7 +230,7 @@ function BrokerForm({ onBack }) {
               ))}
             </div>
             <div onClick={() => set("declaration", !f.declaration)} style={{ display:"flex", gap:14, alignItems:"flex-start", cursor:"pointer" }}>
-              <div style={{ width:20, height:20, borderRadius:5, flexShrink:0, marginTop:1, border:`2px solid ${f.declaration ? C.orange : "rgba(255,255,255,0.25)"}`, background: f.declaration ? C.orange : "transparent", display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.2s" }}>
+              <div style={{ width:20, height:20, borderRadius:5, flexShrink:0, marginTop:1, border:`2px solid ${f.declaration ? C.orange : "#cbd5e1"}`, background: f.declaration ? C.orange : "transparent", display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.2s" }}>
                 {f.declaration && <span style={{ color:"#fff", fontSize:12, fontWeight:800 }}>✓</span>}
               </div>
               <span style={{ fontSize:13, color:C.textSecondary, lineHeight:1.6, fontFamily:"'DM Sans', sans-serif" }}>I confirm all the above declarations are true. <span style={{ color:C.orange }}>*</span></span>
@@ -246,8 +246,8 @@ function BrokerForm({ onBack }) {
         <div style={{ padding:"52px 32px", textAlign:"center", background:C.cardBg }}>
           <div style={{ fontSize:48, marginBottom:18 }}>🏢</div>
           <h2 style={{ ...TITLE, fontSize:22, marginBottom:10 }}>Broker Inquiry Received</h2>
-          <p style={{ fontSize:13, color:C.textSecondary, lineHeight:1.7, maxWidth:360, margin:"0 auto 24px", fontFamily:"'DM Sans', sans-serif" }}>Thank you, <strong style={{ color:"#fff" }}>{f.brokerName.split(" ")[0]}</strong>. Our team will review your client's requirement and reach out within 24–48 hours if a match exists.</p>
-          <div style={{ background:"rgba(243,108,38,0.08)", border:"1px solid rgba(243,108,38,0.2)", borderRadius:12, padding:"14px 18px" }}>
+          <p style={{ fontSize:13, color:C.textSecondary, lineHeight:1.7, maxWidth:360, margin:"0 auto 24px", fontFamily:"'DM Sans', sans-serif" }}>Thank you, <strong style={{ color:C.textPrimary }}>{f.brokerName.split(" ")[0]}</strong>. Our team will review your client's requirement and reach out within 24–48 hours if a match exists.</p>
+          <div style={{ background:"rgba(243,108,38,0.06)", border:"1px solid rgba(243,108,38,0.18)", borderRadius:12, padding:"14px 18px" }}>
             <p style={{ fontSize:13, color:C.textSecondary, fontFamily:"'DM Sans', sans-serif" }}>A <strong style={{ color:C.orange }}>2% brokerage fee</strong> applies on successful closure.</p>
           </div>
         </div>
@@ -281,9 +281,9 @@ function BuyerForm({ onBack }) {
 
   const next = async () => {
     if (sec < 8) { setSec(s => s + 1); setTimeout(scroll, 50); return; }
-    const s = calcScore(f);
+    const score = calcScore(f);
     setBusy(true);
-    const payload = { ...f, purpose: f.purpose === "other" ? f.purposeOther : f.purpose, landType: f.landType === "other" ? f.landTypeOther : f.landType, score: s, tag: getTag(s).label, type: "BUYER" };
+    const payload = { ...f, purpose: f.purpose === "other" ? f.purposeOther : f.purpose, landType: f.landType === "other" ? f.landTypeOther : f.landType, score, tag: getTag(score).label, type: "BUYER" };
     try { await fetch(CONFIG.GOOGLE_SCRIPT_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) }); } catch(e){}
     setBusy(false); setDone(true); setTimeout(scroll, 50);
   };
@@ -296,7 +296,7 @@ function BuyerForm({ onBack }) {
       {!done && <>
         <div style={HDR}>
           <ProgressBar current={sec} total={8} accent={C.cyan} />
-          <Pill color={C.cyan} bg="rgba(29,157,216,0.12)">Section {sec} · {s.icon}</Pill>
+          <Pill color={C.cyan} bg="rgba(29,157,216,0.08)">Section {sec} · {s.icon}</Pill>
           <h2 style={TITLE}>{s.title}</h2>
           <p style={{ fontSize:13, color:C.textMuted, margin:0, fontFamily:"'DM Sans', sans-serif" }}>{s.subtitle}</p>
         </div>
@@ -344,7 +344,7 @@ function BuyerForm({ onBack }) {
           </>}
           {sec === 8 && <>
             <Field label="Have you previously dealt in real estate on behalf of others?" required><RadioGroup value={f.dealHistory} onChange={v => set("dealHistory", v)} options={[{value:"no",label:"No, I have not"},{value:"yes",label:"Yes, I have acted as an agent / broker"}]} /></Field>
-            <div style={{ background:"rgba(29,157,216,0.06)", border:"1px solid rgba(29,157,216,0.18)", borderRadius:12, padding:"18px 20px", marginBottom:24 }}>
+            <div style={{ background:"rgba(29,157,216,0.05)", border:"1px solid rgba(29,157,216,0.15)", borderRadius:12, padding:"18px 20px", marginBottom:24 }}>
               <p style={{ fontSize:11, fontWeight:700, color:C.cyan, marginBottom:12, fontFamily:"'DM Sans', sans-serif", letterSpacing:"0.08em", textTransform:"uppercase" }}>📜 Declaration & Agreement</p>
               {["I am a direct buyer and not acting as a broker or agent","All information provided in this form is accurate and truthful","I understand that a 2% brokerage fee applies only if I am a disclosed, registered broker","Any misrepresentation will result in immediate cancellation of all dealings","SwiftSell Real Estate reserves the right to verify my identity before proceeding"].map((c,i)=>(
                 <div key={i} style={{ display:"flex", gap:10, marginBottom:8, alignItems:"flex-start" }}>
@@ -354,7 +354,7 @@ function BuyerForm({ onBack }) {
               ))}
             </div>
             <div onClick={() => set("declaration", !f.declaration)} style={{ display:"flex", gap:14, alignItems:"flex-start", cursor:"pointer" }}>
-              <div style={{ width:20, height:20, borderRadius:5, flexShrink:0, marginTop:1, border:`2px solid ${f.declaration ? C.cyan : "rgba(255,255,255,0.25)"}`, background: f.declaration ? C.cyan : "transparent", display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.2s" }}>
+              <div style={{ width:20, height:20, borderRadius:5, flexShrink:0, marginTop:1, border:`2px solid ${f.declaration ? C.cyan : "#cbd5e1"}`, background: f.declaration ? C.cyan : "transparent", display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.2s" }}>
                 {f.declaration && <span style={{ color:"#fff", fontSize:12, fontWeight:800 }}>✓</span>}
               </div>
               <span style={{ fontSize:13, color:C.textSecondary, lineHeight:1.6, fontFamily:"'DM Sans', sans-serif" }}>I confirm all the above declarations are true and agree to proceed. <span style={{ color:C.cyan }}>*</span></span>
@@ -368,26 +368,26 @@ function BuyerForm({ onBack }) {
       </>}
       {done && (
         <div style={{ padding:"52px 32px", textAlign:"center", background:C.cardBg }}>
-          <div style={{ width:64, height:64, borderRadius:"50%", margin:"0 auto 20px", background:"rgba(34,197,94,0.12)", border:"1px solid rgba(34,197,94,0.3)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28 }}>✅</div>
+          <div style={{ width:64, height:64, borderRadius:"50%", margin:"0 auto 20px", background:"rgba(22,163,74,0.10)", border:"1px solid rgba(22,163,74,0.25)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28 }}>✅</div>
           <h2 style={{ ...TITLE, fontSize:22, marginBottom:10 }}>Application Received</h2>
-          <div style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"5px 14px", borderRadius:20, background:"rgba(34,197,94,0.1)", border:"1px solid rgba(34,197,94,0.28)", marginBottom:20 }}>
-            <div style={{ width:6, height:6, borderRadius:"50%", background:"#22c55e" }} />
-            <span style={{ fontSize:11, color:"#22c55e", fontWeight:700, letterSpacing:"0.08em", fontFamily:"'DM Sans', sans-serif" }}>YOU WILL BE CONTACTED SHORTLY</span>
+          <div style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"5px 14px", borderRadius:20, background:"rgba(22,163,74,0.08)", border:"1px solid rgba(22,163,74,0.22)", marginBottom:20 }}>
+            <div style={{ width:6, height:6, borderRadius:"50%", background:"#16a34a" }} />
+            <span style={{ fontSize:11, color:"#16a34a", fontWeight:700, letterSpacing:"0.08em", fontFamily:"'DM Sans', sans-serif" }}>YOU WILL BE CONTACTED SHORTLY</span>
           </div>
-          <p style={{ fontSize:13, color:C.textSecondary, lineHeight:1.7, maxWidth:360, margin:"0 auto 24px", fontFamily:"'DM Sans', sans-serif" }}>Thank you, <strong style={{ color:"#fff" }}>{f.fullName.split(" ")[0]}</strong>. We review a limited number of buyers each week. If shortlisted, our team will connect within 24–48 hours.</p>
-          <div style={{ background:"rgba(29,157,216,0.07)", border:"1px solid rgba(29,157,216,0.18)", borderRadius:12, padding:"16px 20px", marginBottom:24, textAlign:"left" }}>
+          <p style={{ fontSize:13, color:C.textSecondary, lineHeight:1.7, maxWidth:360, margin:"0 auto 24px", fontFamily:"'DM Sans', sans-serif" }}>Thank you, <strong style={{ color:C.textPrimary }}>{f.fullName.split(" ")[0]}</strong>. We review a limited number of buyers each week. If shortlisted, our team will connect within 24–48 hours.</p>
+          <div style={{ background:"rgba(29,157,216,0.05)", border:"1px solid rgba(29,157,216,0.14)", borderRadius:12, padding:"16px 20px", marginBottom:24, textAlign:"left" }}>
             <p style={{ fontSize:11, fontWeight:700, color:C.cyan, marginBottom:10, fontFamily:"'DM Sans', sans-serif", letterSpacing:"0.08em", textTransform:"uppercase" }}>📍 Your Requirement Summary</p>
             <div style={{ fontSize:13, color:C.textSecondary, lineHeight:2.1, fontFamily:"'DM Sans', sans-serif" }}>
-              <div>🏡 Land type: <strong style={{color:"#fff"}}>{f.landType==="other"?f.landTypeOther:f.landType}</strong></div>
-              <div>📍 Location: <strong style={{color:"#fff"}}>{f.location}</strong></div>
-              <div>📐 Min size: <strong style={{color:"#fff"}}>{f.minSize}</strong></div>
-              <div>💰 Budget: <strong style={{color:"#fff"}}>{f.budget}</strong></div>
-              <div>⏳ Timeline: <strong style={{color:"#fff"}}>{f.timeline?.replace(/_/g," ")}</strong></div>
-              {f.propertyRef && <div>🔗 Ref: <strong style={{color:"#fff"}}>{f.propertyRef}</strong></div>}
+              <div>🏡 Land type: <strong style={{color:C.textPrimary}}>{f.landType==="other"?f.landTypeOther:f.landType}</strong></div>
+              <div>📍 Location: <strong style={{color:C.textPrimary}}>{f.location}</strong></div>
+              <div>📐 Min size: <strong style={{color:C.textPrimary}}>{f.minSize}</strong></div>
+              <div>💰 Budget: <strong style={{color:C.textPrimary}}>{f.budget}</strong></div>
+              <div>⏳ Timeline: <strong style={{color:C.textPrimary}}>{f.timeline?.replace(/_/g," ")}</strong></div>
+              {f.propertyRef && <div>🔗 Ref: <strong style={{color:C.textPrimary}}>{f.propertyRef}</strong></div>}
             </div>
           </div>
           <a href={`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=Hi%20SwiftSell%2C%20I%20just%20submitted%20my%20buyer%20qualification%20form.%20My%20name%20is%20${encodeURIComponent(f.fullName)}.`} target="_blank" rel="noreferrer"
-            style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"12px 24px", borderRadius:10, background:"rgba(37,211,102,0.1)", border:"1px solid rgba(37,211,102,0.28)", color:"#25d366", fontSize:13, fontWeight:700, textDecoration:"none", fontFamily:"'DM Sans', sans-serif" }}>
+            style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"12px 24px", borderRadius:10, background:"rgba(37,211,102,0.08)", border:"1px solid rgba(37,211,102,0.25)", color:"#16a34a", fontSize:13, fontWeight:700, textDecoration:"none", fontFamily:"'DM Sans', sans-serif" }}>
             💬 Message us on WhatsApp
           </a>
           <p style={{ marginTop:20, fontSize:11, color:C.textHint, fontFamily:"'DM Sans', sans-serif" }}>Your data is kept strictly confidential.</p>
@@ -406,18 +406,18 @@ function IntroCard({ onSelect }) {
       <div style={{ height:3, background:`linear-gradient(90deg, transparent 0%, ${C.cyan} 40%, ${C.cyanBright} 100%)` }} />
       <div style={{ padding:"44px 36px 38px", background:C.cardBg }}>
         <div style={{ textAlign:"center", marginBottom:34 }}>
-          <Pill color={C.cyan} bg="rgba(29,157,216,0.12)">Verified Buyers Only · Goa</Pill>
-          <h1 style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:32, fontWeight:700, color:"#fff", margin:"0 0 14px", letterSpacing:"-0.02em", lineHeight:1.15 }}>
+          <Pill color={C.cyan} bg="rgba(29,157,216,0.08)">Verified Buyers Only · Goa</Pill>
+          <h1 style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:32, fontWeight:700, color:C.textPrimary, margin:"0 0 14px", letterSpacing:"-0.02em", lineHeight:1.15 }}>
             Premium Land<br /><span style={{ color:C.cyan }}>Qualification Portal</span>
           </h1>
           <p style={{ color:C.textSecondary, fontSize:14, lineHeight:1.75, maxWidth:370, margin:"0 auto", fontFamily:"'DM Sans', sans-serif" }}>
-            We work exclusively with <strong style={{ color:"#fff" }}>serious, verified buyers</strong> for premium land transactions across Goa.
+            We work exclusively with <strong style={{ color:C.textPrimary }}>serious, verified buyers</strong> for premium land transactions across Goa.
           </p>
         </div>
 
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", marginBottom:28, borderRadius:12, overflow:"hidden", border:"1px solid rgba(255,255,255,0.10)", background:"rgba(255,255,255,0.04)" }}>
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", marginBottom:28, borderRadius:12, overflow:"hidden", border:"1px solid rgba(0,0,0,0.07)", background:"#f8fafc" }}>
           {[["Premium","Listings"],["Direct","Transactions"],["Verified","Buyers Only"]].map(([t,b],i)=>(
-            <div key={i} style={{ padding:"16px 10px", textAlign:"center", borderRight: i<2 ? "1px solid rgba(255,255,255,0.09)" : "none" }}>
+            <div key={i} style={{ padding:"16px 10px", textAlign:"center", borderRight: i<2 ? "1px solid rgba(0,0,0,0.06)" : "none" }}>
               <div style={{ fontSize:12, fontWeight:700, color:C.cyan, fontFamily:"'DM Sans', sans-serif", marginBottom:3 }}>{t}</div>
               <div style={{ fontSize:11, color:C.textMuted, fontFamily:"'DM Sans', sans-serif" }}>{b}</div>
             </div>
@@ -425,34 +425,34 @@ function IntroCard({ onSelect }) {
         </div>
 
         <div style={{ display:"flex", flexDirection:"column", gap:12, marginBottom:24 }}>
-          <div onClick={() => onSelect("buyer")} style={{ padding:"20px 22px", borderRadius:14, cursor:"pointer", background:"rgba(29,157,216,0.09)", border:`1.5px solid rgba(29,157,216,0.28)`, transition:"all 0.2s" }}
-            onMouseEnter={e => { e.currentTarget.style.background="rgba(29,157,216,0.16)"; e.currentTarget.style.borderColor="rgba(29,157,216,0.55)"; }}
-            onMouseLeave={e => { e.currentTarget.style.background="rgba(29,157,216,0.09)"; e.currentTarget.style.borderColor="rgba(29,157,216,0.28)"; }}>
+          <div onClick={() => onSelect("buyer")} style={{ padding:"20px 22px", borderRadius:14, cursor:"pointer", background:"rgba(29,157,216,0.05)", border:`1.5px solid rgba(29,157,216,0.22)`, transition:"all 0.2s" }}
+            onMouseEnter={e => { e.currentTarget.style.background="rgba(29,157,216,0.10)"; e.currentTarget.style.borderColor="rgba(29,157,216,0.45)"; }}
+            onMouseLeave={e => { e.currentTarget.style.background="rgba(29,157,216,0.05)"; e.currentTarget.style.borderColor="rgba(29,157,216,0.22)"; }}>
             <div style={{ display:"flex", alignItems:"center", gap:16 }}>
               <div style={{ width:50, height:50, borderRadius:12, flexShrink:0, background:`linear-gradient(135deg, ${C.cyan}, #1060a0)`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:22 }}>👤</div>
               <div style={{ flex:1 }}>
-                <p style={{ fontWeight:700, color:"#fff", fontSize:15, marginBottom:3, fontFamily:"'DM Sans', sans-serif" }}>Direct Buyer</p>
+                <p style={{ fontWeight:700, color:C.textPrimary, fontSize:15, marginBottom:3, fontFamily:"'DM Sans', sans-serif" }}>Direct Buyer</p>
                 <p style={{ fontSize:13, color:C.textSecondary, fontFamily:"'DM Sans', sans-serif" }}>Purchasing for myself or my family</p>
               </div>
-              <span style={{ color:C.cyan, fontSize:18, opacity:0.7 }}>→</span>
+              <span style={{ color:C.cyan, fontSize:18, opacity:0.6 }}>→</span>
             </div>
           </div>
 
-          <div onClick={() => onSelect("broker")} style={{ padding:"20px 22px", borderRadius:14, cursor:"pointer", background:"rgba(243,108,38,0.08)", border:`1.5px solid rgba(243,108,38,0.25)`, transition:"all 0.2s" }}
-            onMouseEnter={e => { e.currentTarget.style.background="rgba(243,108,38,0.15)"; e.currentTarget.style.borderColor="rgba(243,108,38,0.5)"; }}
-            onMouseLeave={e => { e.currentTarget.style.background="rgba(243,108,38,0.08)"; e.currentTarget.style.borderColor="rgba(243,108,38,0.25)"; }}>
+          <div onClick={() => onSelect("broker")} style={{ padding:"20px 22px", borderRadius:14, cursor:"pointer", background:"rgba(243,108,38,0.05)", border:`1.5px solid rgba(243,108,38,0.20)`, transition:"all 0.2s" }}
+            onMouseEnter={e => { e.currentTarget.style.background="rgba(243,108,38,0.10)"; e.currentTarget.style.borderColor="rgba(243,108,38,0.42)"; }}
+            onMouseLeave={e => { e.currentTarget.style.background="rgba(243,108,38,0.05)"; e.currentTarget.style.borderColor="rgba(243,108,38,0.20)"; }}>
             <div style={{ display:"flex", alignItems:"center", gap:16 }}>
               <div style={{ width:50, height:50, borderRadius:12, flexShrink:0, background:`linear-gradient(135deg, ${C.orange}, #b04f18)`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:22 }}>🏢</div>
               <div style={{ flex:1 }}>
-                <p style={{ fontWeight:700, color:"#fff", fontSize:15, marginBottom:3, fontFamily:"'DM Sans', sans-serif" }}>Broker / Agent</p>
+                <p style={{ fontWeight:700, color:C.textPrimary, fontSize:15, marginBottom:3, fontFamily:"'DM Sans', sans-serif" }}>Broker / Agent</p>
                 <p style={{ fontSize:13, color:C.textSecondary, fontFamily:"'DM Sans', sans-serif" }}>Representing a client · 2% brokerage applies</p>
               </div>
-              <span style={{ color:C.orange, fontSize:18, opacity:0.7 }}>→</span>
+              <span style={{ color:C.orange, fontSize:18, opacity:0.6 }}>→</span>
             </div>
           </div>
         </div>
 
-        <div style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:10, padding:"14px 18px" }}>
+        <div style={{ background:"#f8fafc", border:"1px solid rgba(0,0,0,0.07)", borderRadius:10, padding:"14px 18px" }}>
           {["Incomplete or vague responses will not be processed","Only qualified buyers will be contacted","Misrepresentation leads to permanent disqualification"].map((t,i)=>(
             <div key={i} style={{ display:"flex", gap:10, marginBottom: i<2 ? 7 : 0, alignItems:"flex-start" }}>
               <span style={{ color:C.orange, fontSize:10, flexShrink:0, marginTop:3 }}>▸</span>
@@ -462,7 +462,7 @@ function IntroCard({ onSelect }) {
         </div>
         <p style={{ marginTop:16, fontSize:11, color:C.textHint, textAlign:"center", fontFamily:"'DM Sans', sans-serif", letterSpacing:"0.06em" }}>~4 MINUTES · STRICTLY CONFIDENTIAL</p>
       </div>
-      <div style={{ height:1, background:`linear-gradient(90deg, transparent, rgba(29,157,216,0.18), transparent)` }} />
+      <div style={{ height:1, background:`linear-gradient(90deg, transparent, rgba(29,157,216,0.12), transparent)` }} />
     </div>
   );
 }
@@ -479,33 +479,35 @@ export default function App() {
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body { background: ${C.pageBg}; }
         input { -webkit-appearance: none; }
-        input::placeholder { color: rgba(255,255,255,0.22); }
+        input::placeholder { color: #aab0bb; }
         @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
       `}</style>
 
       <div ref={ref} style={{
         minHeight: "100vh",
-        background: `radial-gradient(ellipse 90% 55% at 50% -5%, rgba(29,157,216,0.13) 0%, transparent 65%), radial-gradient(ellipse 55% 35% at 85% 105%, rgba(243,108,38,0.07) 0%, transparent 55%), ${C.pageBg}`,
+        background: `radial-gradient(ellipse 90% 55% at 50% -5%, rgba(29,157,216,0.06) 0%, transparent 65%), ${C.pageBg}`,
         display: "flex", flexDirection: "column", alignItems: "center",
         padding: "40px 16px 64px",
       }}>
 
-        {/* ── LOGO — solid pill, favicon 56 px, brand name 26 px ── */}
+        {/* ── LOGO ── */}
         <div style={{ marginBottom:32, animation:"fadeUp 0.5s ease forwards" }}>
           <div style={{
-            display: "inline-flex", alignItems: "center", gap: 16,
-            padding: "14px 28px 14px 18px",
+            display: "inline-flex", alignItems: "center", gap: 18,
+            padding: "14px 28px 14px 14px",
             borderRadius: 60,
-            background: C.cardBg,
-            border: "1px solid rgba(29,157,216,0.25)",
-            boxShadow: "0 4px 30px rgba(0,0,0,0.45)",
+            background: "#ffffff",
+            border: "1px solid rgba(0,0,0,0.09)",
+            boxShadow: "0 2px 16px rgba(0,0,0,0.08)",
           }}>
-            <img src="/favicon.png" alt="SwiftSell"
-              style={{ width:56, height:56, objectFit:"contain", filter:"drop-shadow(0 0 10px rgba(29,157,216,0.45))" }}
+            <img
+              src="https://res.cloudinary.com/dkuawsi8s/image/upload/v1772011223/logo-300_qsxv9l.webp"
+              alt="SwiftSell Real Estate"
+              style={{ width: 72, height: 72, objectFit: "contain" }}
             />
             <div>
-              <div style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:26, fontWeight:700, color:"#fff", letterSpacing:"-0.01em", lineHeight:1 }}>SwiftSell</div>
-              <div style={{ fontSize:11, color:"rgba(255,255,255,0.38)", letterSpacing:"0.12em", fontFamily:"'DM Sans', sans-serif", marginTop:4 }}>REAL ESTATE · GOA</div>
+              <div style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:28, fontWeight:700, color:"#111827", letterSpacing:"-0.01em", lineHeight:1 }}>SwiftSell</div>
+              <div style={{ fontSize:12, color:"#6b7280", letterSpacing:"0.12em", fontFamily:"'DM Sans', sans-serif", marginTop:5, textTransform:"uppercase" }}>Real Estate · Goa</div>
             </div>
           </div>
         </div>
@@ -514,7 +516,7 @@ export default function App() {
         {path === "buyer"  && <BuyerForm  onBack={() => { setPath(null); setTimeout(scroll, 50); }} />}
         {path === "broker" && <BrokerForm onBack={() => { setPath(null); setTimeout(scroll, 50); }} />}
 
-        <p style={{ marginTop:28, fontSize:10, color:"rgba(255,255,255,0.13)", textAlign:"center", fontFamily:"'DM Sans', sans-serif", letterSpacing:"0.07em" }}>
+        <p style={{ marginTop:28, fontSize:10, color:"#9ca3af", textAlign:"center", fontFamily:"'DM Sans', sans-serif", letterSpacing:"0.07em" }}>
           © SWIFTSELL REAL ESTATE · SWIFTSELLREALESTATE.COM · GOA, INDIA
         </p>
       </div>
