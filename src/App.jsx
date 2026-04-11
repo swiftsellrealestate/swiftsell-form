@@ -40,15 +40,27 @@ function calcScore(form) {
   return Math.max(0, Math.min(100, score));
 }
 
-function isBrokerFlagged(form) {
-  return form.purchasingForSelf === "no" || form.dealHistory === "yes" || form.siteVisitReady === "no";
-}
-
 function getTag(score) {
   if (score >= 60) return { label: "🔥 HOT", color: "#22c55e" };
   if (score >= 40) return { label: "🌡 WARM", color: BRAND.orange };
   return { label: "❄️ COLD", color: "#ef4444" };
 }
+
+const LAND_TYPE_OPTIONS = [
+  { value: "settlement", label: "Settlement / Residential" },
+  { value: "orchard", label: "Orchard / Plantation" },
+  { value: "agricultural", label: "Agricultural" },
+  { value: "commercial", label: "Commercial" },
+  { value: "industrial", label: "Industrial Zone" },
+  { value: "other", label: "Other" },
+];
+
+const PURPOSE_OPTIONS = [
+  { value: "personal", label: "Personal use / vacation home" },
+  { value: "investment", label: "Investment / capital appreciation" },
+  { value: "both", label: "Both personal & investment" },
+  { value: "other", label: "Other" },
+];
 
 const RadioGroup = ({ options, value, onChange }) => (
   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -153,12 +165,15 @@ function BrokerForm({ onBack }) {
   const [busy, setBusy] = useState(false);
   const ref = useRef(null);
   const scroll = () => ref.current?.scrollIntoView({ behavior: "smooth" });
-  const [f, setF] = useState({ brokerName: "", brokerPhone: "", brokerEmail: "", agencyName: "", reraNumber: "", clientBudget: "", clientLocation: "", clientLandType: "", clientTimeline: "", declaration: false });
+  const [f, setF] = useState({
+    brokerName: "", brokerPhone: "", brokerEmail: "", agencyName: "", reraNumber: "",
+    clientBudget: "", clientLocation: "", clientLandType: "", clientLandTypeOther: "", clientTimeline: "", declaration: false
+  });
   const set = (k, v) => setF(p => ({ ...p, [k]: v }));
 
   const ok = () => {
     if (sec === 1) return f.brokerName && f.brokerPhone && f.brokerEmail && f.agencyName;
-    if (sec === 2) return f.clientBudget && f.clientLocation && f.clientLandType && f.clientTimeline;
+    if (sec === 2) return f.clientBudget && f.clientLocation && f.clientLandType && f.clientTimeline && (f.clientLandType !== "other" || f.clientLandTypeOther);
     if (sec === 3) return f.declaration;
     return true;
   };
@@ -166,7 +181,12 @@ function BrokerForm({ onBack }) {
   const next = async () => {
     if (sec < 3) { setSec(s => s + 1); setTimeout(scroll, 50); return; }
     setBusy(true);
-    try { await fetch(CONFIG.GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, type: "BROKER", score: 0, tag: "🏢 BROKER" }) }); } catch (e) { }
+    const submitData = {
+      ...f,
+      clientLandType: f.clientLandType === "other" ? f.clientLandTypeOther : f.clientLandType,
+      type: "BROKER", score: 0, tag: "🏢 BROKER"
+    };
+    try { await fetch(CONFIG.GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(submitData) }); } catch (e) { }
     setBusy(false); setDone(true); setTimeout(scroll, 50);
   };
 
@@ -201,12 +221,12 @@ function BrokerForm({ onBack }) {
             <Field label="Client's Budget" required><TInput placeholder="e.g. ₹1.5 Crore" value={f.clientBudget} onChange={v => set("clientBudget", v)} /></Field>
             <Field label="Preferred Location in Goa" required><TInput placeholder="e.g. North Goa, Quepem…" value={f.clientLocation} onChange={v => set("clientLocation", v)} /></Field>
             <Field label="Type of Land Required" required>
-              <RadioGroup value={f.clientLandType} onChange={v => set("clientLandType", v)} options={[
-                { value: "settlement", label: "Settlement / Residential" },
-                { value: "orchard", label: "Orchard / Plantation" },
-                { value: "agricultural", label: "Agricultural" },
-                { value: "commercial", label: "Commercial" },
-              ]} />
+              <RadioGroup value={f.clientLandType} onChange={v => set("clientLandType", v)} options={LAND_TYPE_OPTIONS} />
+              {f.clientLandType === "other" && (
+                <div style={{ marginTop: 10 }}>
+                  <TInput placeholder="Please describe the land type..." value={f.clientLandTypeOther} onChange={v => set("clientLandTypeOther", v)} />
+                </div>
+              )}
             </Field>
             <Field label="Client's Purchase Timeline" required>
               <RadioGroup value={f.clientTimeline} onChange={v => set("clientTimeline", v)} options={[
@@ -261,7 +281,6 @@ function BuyerForm({ onBack }) {
   const [sec, setSec] = useState(1);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [flagged, setFlagged] = useState(false);
   const [score, setScore] = useState(0);
   const ref = useRef(null);
   const scroll = () => ref.current?.scrollIntoView({ behavior: "smooth" });
@@ -269,9 +288,9 @@ function BuyerForm({ onBack }) {
   const [f, setF] = useState({
     fullName: "", phone: "", email: "", city: "", socialProfile: "",
     purchasingForSelf: "", hasPurchasedBefore: "",
-    purpose: "", budget: "",
+    purpose: "", purposeOther: "", budget: "",
     timeline: "", funding: "",
-    landType: "", location: "", minSize: "", specificReq: "", propertyRef: "",
+    landType: "", landTypeOther: "", location: "", minSize: "", specificReq: "", propertyRef: "",
     siteVisitReady: "", whoAttends: "",
     dealHistory: "", declaration: false,
   });
@@ -281,10 +300,10 @@ function BuyerForm({ onBack }) {
     switch (sec) {
       case 1: return f.fullName && f.phone && f.email && f.city && f.socialProfile;
       case 2: return f.purchasingForSelf && f.hasPurchasedBefore;
-      case 3: return f.purpose && f.budget;
+      case 3: return f.purpose && f.budget && (f.purpose !== "other" || f.purposeOther);
       case 4: return f.timeline;
       case 5: return f.funding;
-      case 6: return f.landType && f.location && f.minSize;
+      case 6: return f.landType && f.location && f.minSize && (f.landType !== "other" || f.landTypeOther);
       case 7: return f.siteVisitReady && f.whoAttends;
       case 8: return f.dealHistory && f.declaration;
       default: return true;
@@ -292,11 +311,16 @@ function BuyerForm({ onBack }) {
   };
 
   const next = async () => {
-    if (sec === 2 && f.purchasingForSelf === "no") { setFlagged(true); setDone(true); return; }
     if (sec < 8) { setSec(s => s + 1); setTimeout(scroll, 50); return; }
     const s = calcScore(f);
-    setScore(s); setFlagged(isBrokerFlagged(f)); setBusy(true);
-    try { await fetch(CONFIG.GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, score: s, tag: getTag(s).label, type: "BUYER" }) }); } catch (e) { }
+    setScore(s); setBusy(true);
+    const submitData = {
+      ...f,
+      purpose: f.purpose === "other" ? f.purposeOther : f.purpose,
+      landType: f.landType === "other" ? f.landTypeOther : f.landType,
+      score: s, tag: getTag(s).label, type: "BUYER"
+    };
+    try { await fetch(CONFIG.GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(submitData) }); } catch (e) { }
     setBusy(false); setDone(true); setTimeout(scroll, 50);
   };
 
@@ -332,7 +356,12 @@ function BuyerForm({ onBack }) {
           </>}
           {sec === 3 && <>
             <Field label="Purpose of Purchase" required>
-              <RadioGroup value={f.purpose} onChange={v => set("purpose", v)} options={[{ value: "personal", label: "Personal use / vacation home" }, { value: "investment", label: "Investment / capital appreciation" }, { value: "both", label: "Both personal & investment" }]} />
+              <RadioGroup value={f.purpose} onChange={v => set("purpose", v)} options={PURPOSE_OPTIONS} />
+              {f.purpose === "other" && (
+                <div style={{ marginTop: 10 }}>
+                  <TInput placeholder="Please describe your purpose..." value={f.purposeOther} onChange={v => set("purposeOther", v)} />
+                </div>
+              )}
             </Field>
             <Field label="Your Budget" required hint="e.g. ₹1.5 Crore, ₹75 Lakh, ₹50 Lakh">
               <TInput placeholder="e.g. ₹1.5 Crore" value={f.budget} onChange={v => set("budget", v)} />
@@ -350,7 +379,12 @@ function BuyerForm({ onBack }) {
           )}
           {sec === 6 && <>
             <Field label="Type of Land" required>
-              <RadioGroup value={f.landType} onChange={v => set("landType", v)} options={[{ value: "settlement", label: "Settlement / Residential" }, { value: "orchard", label: "Orchard / Plantation" }, { value: "agricultural", label: "Agricultural" }, { value: "commercial", label: "Commercial" }]} />
+              <RadioGroup value={f.landType} onChange={v => set("landType", v)} options={LAND_TYPE_OPTIONS} />
+              {f.landType === "other" && (
+                <div style={{ marginTop: 10 }}>
+                  <TInput placeholder="Please describe the land type..." value={f.landTypeOther} onChange={v => set("landTypeOther", v)} />
+                </div>
+              )}
             </Field>
             <Field label="Preferred Location in Goa" required><TInput placeholder="e.g. North Goa, South Goa, Quepem…" value={f.location} onChange={v => set("location", v)} /></Field>
             <Field label="Minimum Land Size Required" required><TInput placeholder="e.g. 2,000 sqm / 0.5 acres / 5 cents" value={f.minSize} onChange={v => set("minSize", v)} /></Field>
@@ -394,21 +428,7 @@ function BuyerForm({ onBack }) {
         </div>
       </>}
 
-      {done && flagged && (
-        <div className="fade" style={{ padding: "48px 32px", textAlign: "center" }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>🚫</div>
-          <h2 style={{ ...TITLE, fontSize: 20, marginBottom: 12 }}>Application Not Eligible</h2>
-          <p style={{ fontSize: 14, color: "rgba(255,255,255,0.5)", lineHeight: 1.7, maxWidth: 380, margin: "0 auto 24px", fontFamily: "'DM Sans', sans-serif" }}>
-            Based on your responses, your profile does not meet our direct buyer criteria. We only proceed with verified end-buyers for premium Goa land transactions.
-          </p>
-          <div style={{ background: BRAND.orangeLight, border: "1px solid rgba(243,108,38,0.2)", borderRadius: 12, padding: "14px 18px", marginBottom: 24 }}>
-            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", fontFamily: "'DM Sans', sans-serif" }}>If you are a registered broker with a verified buyer, please go back and use the <strong style={{ color: BRAND.orange }}>Broker / Agent</strong> path. A <strong style={{ color: BRAND.orange }}>2% brokerage fee</strong> applies.</p>
-          </div>
-          <button onClick={onBack} style={{ padding: "13px 28px", borderRadius: 12, border: "none", background: BRAND.orangeLight, color: BRAND.orange, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>← Go Back</button>
-        </div>
-      )}
-
-      {done && !flagged && (
+      {done && (
         <div className="fade" style={{ padding: "48px 32px", textAlign: "center" }}>
           <div style={{ width: 72, height: 72, borderRadius: "50%", margin: "0 auto 20px", background: "rgba(34,197,94,0.12)", border: "2px solid rgba(34,197,94,0.3)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32 }}>✅</div>
           <h2 style={{ ...TITLE, fontSize: 22, marginBottom: 10 }}>Application Received</h2>
@@ -419,7 +439,7 @@ function BuyerForm({ onBack }) {
           <div style={{ background: BRAND.cyanLight, border: "1px solid rgba(29,157,216,0.2)", borderRadius: 12, padding: "16px 20px", marginBottom: 28, textAlign: "left" }}>
             <p style={{ fontSize: 13, fontWeight: 700, color: BRAND.cyan, marginBottom: 10, fontFamily: "'DM Sans', sans-serif" }}>📍 Your Requirement Summary</p>
             <div style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", lineHeight: 2, fontFamily: "'DM Sans', sans-serif" }}>
-              <div>🏡 Land type: <strong style={{ color: "#fff" }}>{f.landType}</strong></div>
+              <div>🏡 Land type: <strong style={{ color: "#fff" }}>{f.landType === "other" ? f.landTypeOther : f.landType}</strong></div>
               <div>📍 Location: <strong style={{ color: "#fff" }}>{f.location}</strong></div>
               <div>📐 Min size: <strong style={{ color: "#fff" }}>{f.minSize}</strong></div>
               <div>💰 Budget: <strong style={{ color: "#fff" }}>{f.budget}</strong></div>
@@ -464,7 +484,7 @@ export default function App() {
         {/* Brand */}
         <div style={{ marginBottom: 28, textAlign: "center" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 20px", borderRadius: 40, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <img src="/favicon.png" alt="SwiftSell" style={{ width: 28, height: 28, borderRadius: 6 }} />
+            <img src="/favicon.png" alt="SwiftSell" style={{ width: 40, height: 40, borderRadius: 8, objectFit: "contain" }} />
             <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 16, fontWeight: 700, color: "#fff" }}>SwiftSell Real Estate</span>
           </div>
           <p style={{ marginTop: 8, fontSize: 11, color: "rgba(255,255,255,0.3)", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>
