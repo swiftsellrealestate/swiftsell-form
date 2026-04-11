@@ -4,7 +4,7 @@ import { useState, useRef } from "react";
 // 🔧 CONFIGURATION — PASTE YOUR VALUES HERE
 // ============================================================
 const CONFIG = {
-  GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz7qm7D4c4jAg2WT7D5hWHpRMLGYCJC1KW0FZoai3VDo2Jn88Q-2GCJH5DHyh_gQw0/exec",
+  GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzRt7yg8hsxMRiK0PWGDoUj0iu_dNZ9XaLGj3GDZPwrFKhsJvmpCiw2wdqCRr2jJZM/exec",
   WHATSAPP_NUMBER: "918668924908",
 };
 // ============================================================
