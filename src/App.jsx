@@ -135,13 +135,11 @@ const ProgressBar = ({ current, total }) => (
   </div>
 );
 
-const ScoreTag = ({ score }) => {
-  const tag = getTag(score);
-  const label = score >= 60 ? "HIGH PRIORITY" : score >= 40 ? "MEDIUM PRIORITY" : "LOW PRIORITY";
+const ScoreTag = () => {
   return (
-    <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 20, background: `${tag.color}20`, border: `1px solid ${tag.color}40` }}>
-      <div style={{ width: 8, height: 8, borderRadius: "50%", background: tag.color }} />
-      <span style={{ fontSize: 12, color: tag.color, fontWeight: 700, letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>{label}</span>
+    <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 20, background: "rgba(34,197,94,0.12)", border: "1px solid rgba(34,197,94,0.3)" }}>
+      <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#22c55e" }} />
+      <span style={{ fontSize: 12, color: "#22c55e", fontWeight: 700, letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>You will be contacted shortly</span>
     </div>
   );
 };
