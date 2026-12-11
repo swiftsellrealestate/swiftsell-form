@@ -1,165 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-
-const CONFIG = {
-  GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzRt7yg8hsxMRiK0PWGDoUj0iu_dNZ9XaLGj3GDZPwrFKhsJvmpCiw2wdqCRr2jJZM/exec",
-  WHATSAPP_NUMBER: "918668924908",
-};
-
-const C = {
-  cyan: "#1d9dd8",
-  cyanBright: "#0f7ab5",
-  orange: "#f36c26",
-  pageBg: "#f5f7fa",
-  cardBg: "#ffffff",
-  cardBorder: "rgba(0,0,0,0.09)",
-  hdrBg: "#f8fafc",
-  hdrBorder: "rgba(0,0,0,0.07)",
-  inputBg: "#f8fafc",
-  inputBorder: "rgba(0,0,0,0.13)",
-  textPrimary: "#111827",
-  textSecondary: "#4b5563",
-  textMuted: "#6b7280",
-  textHint: "#9ca3af",
-};
-
-const BUYER_SECTIONS = [
-  { id: 1, title: "Identity Verification", icon: "👤", subtitle: "Basic details for verification" },
-  { id: 2, title: "Buyer Qualification", icon: "✅", subtitle: "Eligibility screening" },
-  { id: 3, title: "Investment Profile", icon: "📊", subtitle: "Purpose & budget" },
-  { id: 4, title: "Purchase Timeline", icon: "🗓️", subtitle: "How soon are you looking?" },
-  { id: 5, title: "Financial Readiness", icon: "💰", subtitle: "Funding status" },
-  { id: 6, title: "Requirement Details", icon: "📍", subtitle: "What you're looking for" },
-  { id: 7, title: "Site Visit Readiness", icon: "🚗", subtitle: "Commitment check" },
-  { id: 8, title: "Declaration", icon: "📜", subtitle: "Binding confirmation" },
-];
-
-const LAND_TYPE_OPTIONS = [
-  { value: "settlement", label: "Settlement / Residential" },
-  { value: "orchard", label: "Orchard / Plantation" },
-  { value: "agricultural", label: "Agricultural" },
-  { value: "commercial", label: "Commercial" },
-  { value: "industrial", label: "Industrial Zone" },
-  { value: "other", label: "Other" },
-];
-
-const PURPOSE_OPTIONS = [
-  { value: "personal", label: "Personal use / vacation home" },
-  { value: "investment", label: "Investment / capital appreciation" },
-  { value: "both", label: "Both personal & investment" },
-  { value: "other", label: "Other" },
-];
-
-function calcScore(form) {
-  let score = 0;
-  if (form.purchasingForSelf === "yes") score += 20;
-  if (["immediate", "1_3mo"].includes(form.timeline)) score += 25;
-  if (["self_funded", "loan_approved"].includes(form.funding)) score += 20;
-  if (form.siteVisitReady === "yes") score += 20;
-  if (form.dealHistory === "no") score += 15;
-  if (form.dealHistory === "yes") score -= 30;
-  if (form.purchasingForSelf === "no") score -= 25;
-  return Math.max(0, Math.min(100, score));
-}
-
-function getTag(score) {
-  if (score >= 60) return { label: "🔥 HOT", color: "#16a34a" };
-  if (score >= 40) return { label: "🌡 WARM", color: C.orange };
-  return { label: "❄️ COLD", color: "#dc2626" };
-}
-
-const cardStyle = {
-  width: "100%", maxWidth: 560,
-  background: C.cardBg,
-  borderRadius: 20,
-  border: `1px solid ${C.cardBorder}`,
-  boxShadow: "0 4px 24px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.05)",
-  overflow: "hidden",
-};
-
-const RadioGroup = ({ options, value, onChange }) => (
-  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-    {options.map((opt) => {
-      const sel = value === opt.value;
-      return (
-        <div key={opt.value} onClick={() => onChange(opt.value)} style={{
-          display: "flex", alignItems: "center", gap: 14,
-          padding: "13px 18px", borderRadius: 10, cursor: "pointer",
-          border: `1.5px solid ${sel ? C.cyan : "rgba(0,0,0,0.10)"}`,
-          background: sel ? "rgba(29,157,216,0.07)" : "#fafafa",
-          transition: "all 0.18s",
-        }}>
-          <div style={{
-            width: 18, height: 18, borderRadius: "50%", flexShrink: 0,
-            border: `2px solid ${sel ? C.cyan : "#cbd5e1"}`,
-            background: sel ? C.cyan : "transparent",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            {sel && <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#fff" }} />}
-          </div>
-          <span style={{ color: sel ? C.textPrimary : C.textSecondary, fontSize: 14, fontFamily: "'DM Sans', sans-serif" }}>
-            {opt.label}
-          </span>
-        </div>
-      );
-    })}
-  </div>
-);
-
-const Field = ({ label, required, children, hint }) => (
-  <div style={{ marginBottom: 22 }}>
-    <label style={{
-      display: "block", marginBottom: 8, fontSize: 11, fontWeight: 700,
-      letterSpacing: "0.08em", color: C.textMuted,
-      fontFamily: "'DM Sans', sans-serif", textTransform: "uppercase",
-    }}>
-      {label} {required && <span style={{ color: C.cyan }}>*</span>}
-    </label>
-    {children}
-    {hint && <p style={{ marginTop: 6, fontSize: 12, color: C.textHint, fontFamily: "'DM Sans', sans-serif" }}>{hint}</p>}
-  </div>
-);
-
-const TInput = ({ placeholder, value, onChange, type = "text" }) => (
-  <input
-    type={type} placeholder={placeholder} value={value}
-    onChange={(e) => onChange(e.target.value)}
-    style={{
-      width: "100%", padding: "13px 16px",
-      background: C.inputBg, border: `1.5px solid ${C.inputBorder}`,
-      borderRadius: 10, color: C.textPrimary, fontSize: 14,
-      fontFamily: "'DM Sans', sans-serif",
-      outline: "none", boxSizing: "border-box", transition: "border-color 0.2s",
-    }}
-    onFocus={(e) => { e.target.style.borderColor = C.cyan; e.target.style.background = "rgba(29,157,216,0.04)"; }}
-    onBlur={(e) => { e.target.style.borderColor = C.inputBorder; e.target.style.background = C.inputBg; }}
-  />
-);
-
-const ProgressBar = ({ current, total, accent }) => (
-  <div style={{ marginBottom: 26 }}>
-    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-      <span style={{ fontSize: 11, color: C.textMuted, fontFamily: "'DM Sans', sans-serif", letterSpacing: "0.05em" }}>STEP {current} OF {total}</span>
-      <span style={{ fontSize: 11, color: accent, fontFamily: "'DM Sans', sans-serif", fontWeight: 700, letterSpacing: "0.05em" }}>{Math.round((current / total) * 100)}% COMPLETE</span>
-    </div>
-    <div style={{ height: 3, background: "rgba(0,0,0,0.07)", borderRadius: 3 }}>
-      <div style={{ height: "100%", borderRadius: 3, background: accent, width: `${(current / total) * 100}%`, transition: "width 0.5s cubic-bezier(0.4,0,0.2,1)" }} />
-    </div>
-  </div>
-);
-
-const Pill = ({ children, color, bg }) => (
-  <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", borderRadius: 20, background: bg, border: `1px solid ${color}33`, marginBottom: 16 }}>
-    <div style={{ width: 5, height: 5, borderRadius: "50%", background: color }} />
-    <span style={{ fontSize: 10, fontWeight: 700, color, letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: "'DM Sans', sans-serif" }}>{children}</span>
-  </div>
-);
-
-const HDR = { padding: "26px 32px 20px", borderBottom: `1px solid rgba(0,0,0,0.07)`, background: "#f8fafc" };
-const TITLE = { fontSize: 21, fontWeight: 700, color: C.textPrimary, margin: "0 0 4px", letterSpacing: "-0.02em", fontFamily: "'Cormorant Garamond', serif" };
-const NAV = { display: "flex", gap: 12, padding: "20px 32px 28px", borderTop: `1px solid rgba(0,0,0,0.07)`, background: "#f8fafc" };
-const BACK = { flex: 1, padding: "13px", borderRadius: 10, background: "#f1f5f9", border: "1px solid #e2e8f0", color: C.textSecondary, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" };
-const NEXT = (ok, accent) => ({ flex: 2, padding: "13px", borderRadius: 10, background: ok ? accent : "#e2e8f0", border: "none", color: ok ? "#fff" : "#9ca3af", fontSize: 13, fontWeight: 700, cursor: ok ? "pointer" : "not-allowed", transition: "all 0.2s", fontFamily: "'DM Sans', sans-serif", boxShadow: ok ? `0 4px 14px ${accent}44` : "none" });
-
+import { CONFIG, C, BUYER_SECTIONS, LAND_TYPE_OPTIONS, PURPOSE_OPTIONS, calcScore, getTag, cardStyle, RadioGroup, Field, TInput, ProgressBar, Pill, HDR, TITLE, NAV, BACK, NEXT } from "./shared.jsx";
+import SellerForm, { ACCENT } from "./SellerForm.jsx";
 function BrokerForm({ onBack }) {
   const [sec, setSec] = useState(1);
   const [done, setDone] = useState(false);
@@ -210,7 +51,7 @@ function BrokerForm({ onBack }) {
           {sec === 2 && <>
             <Field label="Client's Budget" required><TInput placeholder="e.g. ₹1.5 Crore" value={f.clientBudget} onChange={v => set("clientBudget", v)} /></Field>
             <Field label="Preferred Location in Goa" required><TInput placeholder="e.g. North Goa, Quepem…" value={f.clientLocation} onChange={v => set("clientLocation", v)} /></Field>
-            <Field label="Type of Land Required" required>
+            <Field label="Type of Property Required" required>
               <RadioGroup value={f.clientLandType} onChange={v => set("clientLandType", v)} options={LAND_TYPE_OPTIONS} />
               {f.clientLandType === "other" && <div style={{ marginTop: 10 }}><TInput placeholder="Please describe..." value={f.clientLandTypeOther} onChange={v => set("clientLandTypeOther", v)} /></div>}
             </Field>
@@ -327,12 +168,12 @@ function BuyerForm({ onBack }) {
           {sec === 4 && <Field label="When are you planning to close?" required><RadioGroup value={f.timeline} onChange={v => set("timeline", v)} options={[{ value: "immediate", label: "Immediate — within 0–30 days" }, { value: "1_3mo", label: "1–3 months" }, { value: "3_6mo", label: "3–6 months" }, { value: "exploring", label: "Just exploring" }]} /></Field>}
           {sec === 5 && <Field label="Funding Source" required><RadioGroup value={f.funding} onChange={v => set("funding", v)} options={[{ value: "self_funded", label: "Self-funded / cash ready" }, { value: "loan_approved", label: "Home loan — pre-approved" }, { value: "loan_process", label: "Home loan — in process" }, { value: "not_decided", label: "Not yet decided" }]} /></Field>}
           {sec === 6 && <>
-            <Field label="Type of Land" required>
+            <Field label="Type of Property" required>
               <RadioGroup value={f.landType} onChange={v => set("landType", v)} options={LAND_TYPE_OPTIONS} />
-              {f.landType === "other" && <div style={{ marginTop: 10 }}><TInput placeholder="Please describe the land type..." value={f.landTypeOther} onChange={v => set("landTypeOther", v)} /></div>}
+              {f.landType === "other" && <div style={{ marginTop: 10 }}><TInput placeholder="Please describe the property type..." value={f.landTypeOther} onChange={v => set("landTypeOther", v)} /></div>}
             </Field>
             <Field label="Preferred Location in Goa" required><TInput placeholder="e.g. North Goa, South Goa, Quepem…" value={f.location} onChange={v => set("location", v)} /></Field>
-            <Field label="Minimum Land Size Required" required><TInput placeholder="e.g. 2,000 sqm / 0.5 acres / 5 cents" value={f.minSize} onChange={v => set("minSize", v)} /></Field>
+            <Field label="Minimum Size Required" required><TInput placeholder="e.g. 2,000 sqm plot / 2 BHK / 1,500 sq ft" value={f.minSize} onChange={v => set("minSize", v)} /></Field>
             <Field label="Specific Requirements"><TInput placeholder="e.g. Road touch, sea view, river facing…" value={f.specificReq} onChange={v => set("specificReq", v)} /></Field>
             <Field label="Property ID or Listing Link" hint="Optional — if you saw a specific SwiftSell listing"><TInput placeholder="e.g. SGA-154 or swiftsellrealestate.com/..." value={f.propertyRef} onChange={v => set("propertyRef", v)} /></Field>
           </>}
@@ -376,7 +217,7 @@ function BuyerForm({ onBack }) {
           <div style={{ background: "rgba(29,157,216,0.05)", border: "1px solid rgba(29,157,216,0.14)", borderRadius: 12, padding: "16px 20px", marginBottom: 24, textAlign: "left" }}>
             <p style={{ fontSize: 11, fontWeight: 700, color: C.cyan, marginBottom: 10, fontFamily: "'DM Sans', sans-serif", letterSpacing: "0.08em", textTransform: "uppercase" }}>📍 Your Requirement Summary</p>
             <div style={{ fontSize: 13, color: C.textSecondary, lineHeight: 2.1, fontFamily: "'DM Sans', sans-serif" }}>
-              <div>🏡 Land type: <strong style={{ color: C.textPrimary }}>{f.landType === "other" ? f.landTypeOther : f.landType}</strong></div>
+              <div>🏡 Property type: <strong style={{ color: C.textPrimary }}>{f.landType === "other" ? f.landTypeOther : f.landType}</strong></div>
               <div>📍 Location: <strong style={{ color: C.textPrimary }}>{f.location}</strong></div>
               <div>📐 Min size: <strong style={{ color: C.textPrimary }}>{f.minSize}</strong></div>
               <div>💰 Budget: <strong style={{ color: C.textPrimary }}>{f.budget}</strong></div>
@@ -404,12 +245,12 @@ function IntroCard({ onSelect }) {
       <div style={{ height: 3, background: `linear-gradient(90deg, transparent 0%, ${C.cyan} 40%, ${C.cyanBright} 100%)` }} />
       <div style={{ padding: "44px 36px 38px", background: C.cardBg }}>
         <div style={{ textAlign: "center", marginBottom: 34 }}>
-          <Pill color={C.cyan} bg="rgba(29,157,216,0.08)">Verified Buyers Only · Goa</Pill>
+          <Pill color={C.cyan} bg="rgba(29,157,216,0.08)">Buy · Sell · Rent Out · Goa</Pill>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 700, color: C.textPrimary, margin: "0 0 14px", letterSpacing: "-0.02em", lineHeight: 1.15 }}>
-            Premium Land<br /><span style={{ color: C.cyan }}>Qualification Portal</span>
+            Goa Property<br /><span style={{ color: C.cyan }}>Portal</span>
           </h1>
           <p style={{ color: C.textSecondary, fontSize: 14, lineHeight: 1.75, maxWidth: 370, margin: "0 auto", fontFamily: "'DM Sans', sans-serif" }}>
-            We work exclusively with <strong style={{ color: C.textPrimary }}>serious, verified buyers</strong> for premium land transactions across Goa.
+            Looking to buy? Tell us your requirement. Want to sell or rent out? List your property with us. <strong style={{ color: C.textPrimary }}>Verified buyers and owners only.</strong>
           </p>
         </div>
 
@@ -422,7 +263,8 @@ function IntroCard({ onSelect }) {
           ))}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
+        <p style={{ fontSize: 11, fontWeight: 700, color: C.textMuted, letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: "'DM Sans', sans-serif", margin: "0 0 10px", textAlign: "center" }}>Looking to buy?</p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 22 }}>
           <div onClick={() => onSelect("buyer")} style={{ padding: "20px 22px", borderRadius: 14, cursor: "pointer", background: "rgba(29,157,216,0.05)", border: `1.5px solid rgba(29,157,216,0.22)`, transition: "all 0.2s" }}
             onMouseEnter={e => { e.currentTarget.style.background = "rgba(29,157,216,0.10)"; e.currentTarget.style.borderColor = "rgba(29,157,216,0.45)"; }}
             onMouseLeave={e => { e.currentTarget.style.background = "rgba(29,157,216,0.05)"; e.currentTarget.style.borderColor = "rgba(29,157,216,0.22)"; }}>
@@ -450,8 +292,20 @@ function IntroCard({ onSelect }) {
           </div>
         </div>
 
+        <p style={{ fontSize: 11, fontWeight: 700, color: C.textMuted, letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: "'DM Sans', sans-serif", margin: "4px 0 10px", textAlign: "center" }}>Own a property in Goa?</p>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 24 }}>
+          {[["sell", "🏷️", "Sell my property", "Land, flat, villa, shop", ACCENT.SELL], ["rent", "🔑", "Rent it out", "Find verified tenants", ACCENT.RENT]].map(([k, ic, t, sub, col]) => (
+            <div key={k} onClick={() => onSelect(k)} style={{ padding: "18px 14px", borderRadius: 14, cursor: "pointer", background: col + "0d", border: `1.5px solid ${col}38`, textAlign: "center", transition: "all 0.2s" }}
+              onMouseEnter={e => { e.currentTarget.style.background = col + "1a"; }} onMouseLeave={e => { e.currentTarget.style.background = col + "0d"; }}>
+              <div style={{ fontSize: 26, marginBottom: 6 }}>{ic}</div>
+              <p style={{ fontWeight: 700, color: C.textPrimary, fontSize: 14, marginBottom: 3, fontFamily: "'DM Sans', sans-serif" }}>{t}</p>
+              <p style={{ fontSize: 12, color: C.textSecondary, fontFamily: "'DM Sans', sans-serif" }}>{sub}</p>
+            </div>
+          ))}
+        </div>
+
         <div style={{ background: "#f8fafc", border: "1px solid rgba(0,0,0,0.07)", borderRadius: 10, padding: "14px 18px" }}>
-          {["Incomplete or vague responses will not be processed", "Only qualified buyers will be contacted", "Misrepresentation leads to permanent disqualification"].map((t, i) => (
+          {["Incomplete or vague responses will not be processed", "Only verified buyers and genuine owners will be contacted", "Owner documents stay private — never published"].map((t, i) => (
             <div key={i} style={{ display: "flex", gap: 10, marginBottom: i < 2 ? 7 : 0, alignItems: "flex-start" }}>
               <span style={{ color: C.orange, fontSize: 10, flexShrink: 0, marginTop: 3 }}>▸</span>
               <span style={{ fontSize: 12, color: C.textMuted, fontFamily: "'DM Sans', sans-serif" }}>{t}</span>
@@ -465,8 +319,12 @@ function IntroCard({ onSelect }) {
   );
 }
 
+const QS = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+const START = { buy: "buyer", buyer: "buyer", broker: "broker", sell: "sell", seller: "sell", rent: "rent", rentout: "rent", landlord: "rent" }[(QS.get("type") || "").toLowerCase()] || null;
+const SOURCE = [QS.get("src") || QS.get("utm_source") || "", QS.get("ref") || ""].filter(Boolean).join(" · ") || (typeof document !== "undefined" && document.referrer ? "ref: " + document.referrer.slice(0, 120) : "");
+
 export default function App() {
-  const [path, setPath] = useState(null);
+  const [path, setPath] = useState(START);
   const ref = useRef(null);
   const scroll = () => ref.current?.scrollIntoView({ behavior: "smooth" });
 
@@ -512,6 +370,8 @@ export default function App() {
         {!path && <IntroCard onSelect={(p) => { setPath(p); setTimeout(scroll, 50); }} />}
         {path === "buyer" && <BuyerForm onBack={() => { setPath(null); setTimeout(scroll, 50); }} />}
         {path === "broker" && <BrokerForm onBack={() => { setPath(null); setTimeout(scroll, 50); }} />}
+        {path === "sell" && <SellerForm key="sell" mode="SELL" source={SOURCE} onBack={() => { setPath(null); setTimeout(scroll, 50); }} />}
+        {path === "rent" && <SellerForm key="rent" mode="RENT" source={SOURCE} onBack={() => { setPath(null); setTimeout(scroll, 50); }} />}
 
         <p style={{ marginTop: 28, fontSize: 10, color: "#9ca3af", textAlign: "center", fontFamily: "'DM Sans', sans-serif", letterSpacing: "0.07em" }}>
           © SWIFTSELL REAL ESTATE · SWIFTSELLREALESTATE.COM · GOA, INDIA
