@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/(sell|rent|buy|broker|requirement|seller|buyer|landlord)", "destination": "/index.html" },
+    { "source": "/(sell|rent|buy|broker|requirement|seller|buyer|landlord)/", "destination": "/index.html" }
+  ]
+}
