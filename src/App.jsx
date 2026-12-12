@@ -320,7 +320,8 @@ function IntroCard({ onSelect }) {
 }
 
 const QS = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
-const START = { buy: "buyer", buyer: "buyer", broker: "broker", sell: "sell", seller: "sell", rent: "rent", rentout: "rent", landlord: "rent" }[(QS.get("type") || "").toLowerCase()] || null;
+const PATH_KEY = typeof window !== "undefined" ? (window.location.pathname.split("/").filter(Boolean)[0] || "") : "";
+const START = { buy: "buyer", buyer: "buyer", requirement: "buyer", broker: "broker", sell: "sell", seller: "sell", rent: "rent", rentout: "rent", landlord: "rent" }[(QS.get("type") || PATH_KEY).toLowerCase()] || null;
 const SOURCE = [QS.get("src") || QS.get("utm_source") || "", QS.get("ref") || ""].filter(Boolean).join(" · ") || (typeof document !== "undefined" && document.referrer ? "ref: " + document.referrer.slice(0, 120) : "");
 
 export default function App() {
